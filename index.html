@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Habit Streak Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* layout: sticky top bar, three hash views, centred 960px column */
+:root{--bg:#F4F8F7;--card:#FFFFFF;--ink:#12302D;--muted:#526D69;--line:#D3E0DD;--accent:#0E6B63;--on-accent:#FFFFFF;--link:#F0A81A;--on-link:#3A2800;--soft:#E2F1EE;--danger:#B3261E;
+--head:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1F1D;--card:#172B28;--ink:#E3F0ED;--muted:#9AB5B1;--line:#2C4743;--accent:#4FC4B8;--on-accent:#06201D;--soft:#1C3834;--danger:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1F1D;--card:#172B28;--ink:#E3F0ED;--muted:#9AB5B1;--line:#2C4743;--accent:#4FC4B8;--on-accent:#06201D;--soft:#1C3834;--danger:#FF8A80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-block:10px}
+a{color:var(--accent)}
+.logo{font:700 1.15rem var(--head);color:var(--ink);text-decoration:none}
+nav{display:flex;gap:4px}
+nav a{padding:6px 12px;border-radius:99px;text-decoration:none;color:var(--muted);font-weight:600}
+nav a[aria-current]{background:var(--soft);color:var(--accent)}
+h1,h2,h3{font-family:var(--head);line-height:1.12;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(2.1rem,6vw,3.4rem)}h2{font-size:1.6rem}h3{font-size:1.15rem}
+p{margin:0 0 12px}.muted{color:var(--muted)}
+section{padding-block:28px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;align-items:center;padding-block:48px}
+.btn{display:inline-block;font:600 1rem var(--body);cursor:pointer;padding:12px 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.chain{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 .8rem var(--body);padding:0;min-width:0}
+button.cell{cursor:pointer}
+.cell.on{background:var(--link);border-color:var(--link);color:var(--on-link)}
+.cell.today{outline:2px solid var(--accent);outline-offset:1px}
+.step b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stats .card{padding:12px}.stats strong{display:block;font:700 1.8rem var(--head);color:var(--accent)}
+form{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+input{flex:1 1 200px;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#msg{min-height:1.5em;color:var(--danger)}
+.top{display:flex;justify-content:space-between;gap:12px}.top h3{overflow-wrap:anywhere;min-width:0}
+.big{font:700 2.4rem/1 var(--head);color:var(--accent);text-align:right}.big small{display:block;font:400 .75rem var(--body);color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.del{color:var(--danger);border-color:var(--line)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-block:18px;color:var(--muted);font-size:.9rem}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+</style>
+
+<header><div class="wrap">
+  <a class="logo" href="#home">Habit Streak Tracker</a>
+  <nav><a href="#home">Home</a><a href="#tracker">Tracker</a><a href="#about">About</a></nav>
+</div></header>
+
+<main class="wrap">
+<div id="home" class="view">
+  <section class="hero">
+    <div>
+      <h1>Build the habit. Keep the chain.</h1>
+      <p class="muted">Tick off your daily habits and see your current and longest streak. No sign-up needed.</p>
+      <p class="row"><a class="btn" href="#tracker">Start tracking</a><a class="btn ghost" href="#about">About the project</a></p>
+    </div>
+    <div class="card">
+      <h3>Example week: Study Java</h3>
+      <div class="chain"><span class="cell on">M</span><span class="cell on">T</span><span class="cell on">W</span><span class="cell">T</span><span class="cell on">F</span><span class="cell on">S</span><span class="cell on">S</span></div>
+      <p class="muted">Thursday was missed, so the streak restarted. Current streak: 3. Longest streak: 3.</p>
+    </div>
+  </section>
+  <section class="grid">
+    <div class="card"><h3>Track daily habits</h3><p class="muted">Add any number of habits and mark each one done with one tap.</p></div>
+    <div class="card"><h3>See your streaks</h3><p class="muted">Current and longest streaks are counted from the dates you tick.</p></div>
+    <div class="card"><h3>Keep your history</h3><p class="muted">Habits stay saved in this browser after you close the page.</p></div>
+  </section>
+  <section>
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card step"><b>1</b><h3>Add a habit</h3><p class="muted">For example, Read 10 pages.</p></div>
+      <div class="card step"><b>2</b><h3>Mark it done</h3><p class="muted">Tick today, or tap a square to fix a past day.</p></div>
+      <div class="card step"><b>3</b><h3>Keep going</h3><p class="muted">Miss a day and the current streak starts again.</p></div>
+    </div>
+  </section>
+</div>
+
+<div id="tracker" class="view" hidden>
+  <section>
+    <h2>Your habits</h2>
+    <div class="stats">
+      <div class="card"><strong id="sCount">0</strong>Habits</div>
+      <div class="card"><strong id="sDone">0</strong>Done today</div>
+      <div class="card"><strong id="sBest">0</strong>Best streak</div>
+    </div>
+    <form id="form"><input id="name" maxlength="40" placeholder="New habit, for example Read 10 pages" aria-label="Habit name"><button class="btn">Add habit</button></form>
+    <p id="msg" role="status"></p>
+    <div id="list" class="grid"></div>
+  </section>
+</div>
+
+<div id="about" class="view" hidden>
+  <section>
+    <h2>About this project</h2>
+    <p>A Java mini project from the Department of Artificial Intelligence &amp; Machine Learning, Navkis College of Engineering, Hassan. This website is its web version.</p>
+    <div class="grid">
+      <div class="card"><h3>Team</h3><p>Darshan H P (4YG25AI014)<br>Charan H L (4YG25AI013)<br>Mokshith Gowda L M (4YG25AI032)</p></div>
+      <div class="card"><h3>Guide</h3><p>Ms. Tejaswini K R<br>Dept. of AIML, NCEH</p></div>
+    </div>
+  </section>
+  <section class="tbl"><table>
+    <tr><th>Java version</th><th>Web version</th></tr>
+    <tr><td>Habit class</td><td>Habit object in JavaScript</td></tr>
+    <tr><td>ArrayList of habits</td><td>Array of habits</td></tr>
+    <tr><td>TreeSet of LocalDate</td><td>List of date strings</td></tr>
+    <tr><td>File handling (habits.txt)</td><td>Browser storage</td></tr>
+    <tr><td>Console menu</td><td>Buttons and a form</td></tr>
+  </table></section>
+</div>
+</main>
+<footer class="wrap">Habit Streak Tracker, Java mini project</footer>
+
+<script>
+(function(){
+var KEY="habit-streak-tracker-v1",habits=[],$=function(id){return document.getElementById(id)};
+try{habits=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(habits))}catch(e){}}
+function key(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function back(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d}
+function current(h){var s=new Set(h.dates),n=s.has(key(back(0)))?0:1,c=0;while(s.has(key(back(n)))){c++;n++}return c}
+function longest(h){var best=0,run=0,next=null;h.dates.slice().sort().forEach(function(k){run=k===next?run+1:1;best=Math.max(best,run);var p=k.split("-");next=key(new Date(+p[0],+p[1]-1,+p[2]+1,12))});return best}
+function make(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function toggle(h,k){var i=h.dates.indexOf(k);if(i>-1)h.dates.splice(i,1);else h.dates.push(k);save();render()}
+function render(){
+  var list=$("list"),today=key(back(0));list.innerHTML="";
+  $("sCount").textContent=habits.length;
+  $("sDone").textContent=habits.filter(function(h){return h.dates.indexOf(today)>-1}).length;
+  $("sBest").textContent=habits.reduce(function(m,h){return Math.max(m,longest(h))},0);
+  if(!habits.length){list.appendChild(make("div","card muted","No habits yet. Type one above and press Add habit."));return}
+  habits.forEach(function(h,idx){
+    var card=make("div","card"),top=make("div","top"),left=make("div"),big=make("div","big",current(h)),chain=make("div","chain"),row=make("div","row");
+    left.appendChild(make("h3",null,h.name));left.appendChild(make("p","muted","Longest: "+longest(h)));
+    big.appendChild(make("small",null,"day streak"));top.append(left,big);
+    for(var i=13;i>=0;i--){(function(d){var k=key(d),on=h.dates.indexOf(k)>-1,c=make("button","cell"+(on?" on":"")+(k===today?" today":""),d.getDate());c.type="button";c.setAttribute("aria-label",k);c.setAttribute("aria-pressed",on);c.onclick=function(){toggle(h,k)};chain.appendChild(c)})(back(i))}
+    var done=h.dates.indexOf(today)>-1,b=make("button","btn"+(done?"":" ghost"),done?"Done today":"Mark done today"),del=make("button","btn ghost del","Delete");
+    b.onclick=function(){toggle(h,today)};
+    del.onclick=function(){if(del.dataset.sure){habits.splice(idx,1);save();render()}else{del.dataset.sure=1;del.textContent="Tap again to delete"}};
+    row.append(b,del);card.append(top,chain,row);list.appendChild(card);
+  });
+}
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();var v=$("name").value.trim();
+  if(!v){$("msg").textContent="Type a habit name first.";return}
+  if(habits.some(function(h){return h.name.toLowerCase()===v.toLowerCase()})){$("msg").textContent="That habit already exists.";return}
+  habits.push({name:v,dates:[]});$("name").value="";$("msg").textContent="";save();render();
+});
+function route(){
+  var id=location.hash.slice(1);if(["home","tracker","about"].indexOf(id)<0)id="home";
+  document.querySelectorAll(".view").forEach(function(v){v.hidden=v.id!==id});
+  document.querySelectorAll("nav a").forEach(function(a){if(a.hash==="#"+id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();render();
+})();
+</script>
+</body>
+</html>
